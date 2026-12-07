@@ -1,8 +1,6 @@
 """Tests for challenges/level13_concurrency/ex07_process_pool.py
 
-Write your tests here first, run them and watch them fail, then implement
-the solution until they pass. The "EDGE CASES TO TEST" section of the
-challenge file lists good cases to cover.
+Tests for the challenge behavior and documented edge cases.
 
 Run just this file:
     pytest tests/challenges/level13_concurrency/test_ex07_process_pool.py -v
@@ -15,18 +13,52 @@ from challenges.level13_concurrency.ex07_process_pool import (
     count_primes_parallel,
 )
 
+# Tests derived from the challenge rules and edge cases.
 
-# TODO: write your tests. Example to get you started:
-#
-# def test_count_primes_below_ten():
-#     assert count_primes(0, 10) == 4
-#
-# @pytest.mark.timeout(30)  # fail instead of hanging if processes get stuck
-# def test_parallel_matches_plain_version():
-#     # Compare answers, never timings: speed depends on the machine.
-#     for workers in [1, 2, 3, 8]:
-#         assert count_primes_parallel(1_000, workers) == count_primes(0, 1_000)
-#
-# def test_negative_limit_raises():
-#     with pytest.raises(ValueError):
-#         count_primes_parallel(-1)
+
+@pytest.mark.parametrize(
+    "start, stop, expected",
+    [
+        (0, 0, 0),
+        (5, 5, 0),
+        (10, 3, 0),
+        (-5, 3, 1),
+        (25, 26, 0),
+        (49, 50, 0),
+        (0, 10, 4),
+        (10, 20, 4),
+        (0, 100, 25),
+    ],
+)
+def test_count_primes_counts_primes_in_half_open_range(start, stop, expected):
+    assert count_primes(start, stop) == expected
+
+
+@pytest.mark.timeout(30)
+def test_parallel_prime_counts_for_known_limits_and_worker_counts():
+    assert count_primes_parallel(10) == 4
+    assert count_primes_parallel(100) == 25
+    assert count_primes_parallel(100_000) == 9_592
+    assert count_primes_parallel(1_000, workers=1) == 168
+    assert count_primes_parallel(5, workers=8) == 2
+    for limit, workers in [(3, 2), (97, 7), (500, 3)]:
+        assert count_primes_parallel(limit, workers=workers) == count_primes(0, limit)
+
+
+@pytest.mark.parametrize("limit", [0, 1, 2])
+def test_tiny_parallel_limits_have_correct_counts(limit):
+    assert count_primes_parallel(limit) == 0
+
+
+@pytest.mark.timeout(30)
+def test_parallel_limit_of_three_counts_only_two_and_three():
+    assert count_primes_parallel(3) == 1
+    assert count_primes_parallel(3, workers=8) == 1
+
+
+def test_invalid_limit_and_worker_count_are_rejected():
+    with pytest.raises(ValueError):
+        count_primes_parallel(-1)
+    for workers in [0, -1]:
+        with pytest.raises(ValueError):
+            count_primes_parallel(10, workers=workers)

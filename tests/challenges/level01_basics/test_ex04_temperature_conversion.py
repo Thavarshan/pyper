@@ -48,7 +48,7 @@ def test_fahrenheit_below_absolute_zero_raises(f):
         fahrenheit_to_celsius(f)
 
 
-@pytest.mark.parametrize("c", [-100, -40, 0, 20.123456, 37, 100, 1000])
+@pytest.mark.parametrize("c", [-100, -40, 0, 20.123456, 25.5, 37, 100, 1000])
 def test_round_trip(c):
     assert fahrenheit_to_celsius(celsius_to_fahrenheit(c)) == pytest.approx(c)
 
@@ -56,3 +56,73 @@ def test_round_trip(c):
 def test_conversion_keeps_precision():
     assert celsius_to_fahrenheit(1.234567) == pytest.approx(34.2222206)
     assert fahrenheit_to_celsius(1) == pytest.approx(-17.22222222222222)
+
+
+# ---------------------------------------------------------------------------
+# Stretch goals
+# ---------------------------------------------------------------------------
+# Imports live inside the tests so the core tests above still run before
+# you've added these functions.
+
+
+def test_celsius_to_kelvin():
+    from challenges.level01_basics import ex04_temperature_conversion as module
+
+    if not hasattr(module, "celsius_to_kelvin"):
+        pytest.skip("celsius_to_kelvin stretch goal not implemented")
+    assert module.celsius_to_kelvin(0) == pytest.approx(273.15)
+    assert module.celsius_to_kelvin(-273.15) == pytest.approx(0.0)
+    assert module.celsius_to_kelvin(100) == pytest.approx(373.15)
+
+
+def test_kelvin_to_celsius():
+    from challenges.level01_basics import ex04_temperature_conversion as module
+
+    if not hasattr(module, "kelvin_to_celsius"):
+        pytest.skip("kelvin_to_celsius stretch goal not implemented")
+    assert module.kelvin_to_celsius(273.15) == pytest.approx(0.0)
+    assert module.kelvin_to_celsius(0) == pytest.approx(-273.15)
+    assert module.kelvin_to_celsius(373.15) == pytest.approx(100.0)
+
+
+def test_kelvin_round_trip():
+    from challenges.level01_basics import ex04_temperature_conversion as module
+
+    if not hasattr(module, "celsius_to_kelvin") or not hasattr(
+        module, "kelvin_to_celsius"
+    ):
+        pytest.skip("kelvin stretch goals not implemented")
+    assert module.kelvin_to_celsius(module.celsius_to_kelvin(25.5)) == pytest.approx(
+        25.5
+    )
+
+
+@pytest.mark.parametrize(
+    "value, from_unit, to_unit, expected",
+    [
+        (0, "C", "F", 32.0),
+        (32, "F", "C", 0.0),
+        (0, "C", "K", 273.15),
+        (273.15, "K", "C", 0.0),
+        (100, "C", "F", 212.0),
+    ],
+)
+def test_convert_supported_units(value, from_unit, to_unit, expected):
+    from challenges.level01_basics import ex04_temperature_conversion as module
+
+    if not hasattr(module, "convert"):
+        pytest.skip("convert stretch goal not implemented")
+    assert module.convert(value, from_unit, to_unit) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "value, from_unit, to_unit",
+    [(0, "C", "X"), (0, "X", "C"), (0, "kelvin", "C")],
+)
+def test_convert_rejects_unknown_units(value, from_unit, to_unit):
+    from challenges.level01_basics import ex04_temperature_conversion as module
+
+    if not hasattr(module, "convert"):
+        pytest.skip("convert stretch goal not implemented")
+    with pytest.raises(ValueError):
+        module.convert(value, from_unit, to_unit)

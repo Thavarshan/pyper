@@ -1,8 +1,6 @@
 """Tests for challenges/level02_strings/ex05_valid_anagram.py
 
-Write your tests here first, run them and watch them fail, then implement
-the solution until they pass. The "EDGE CASES TO TEST" section of the
-challenge file lists good cases to cover.
+Tests for the challenge behavior and documented edge cases.
 
 Run just this file:
     pytest tests/challenges/level02_strings/test_ex05_valid_anagram.py -v
@@ -12,11 +10,23 @@ import pytest
 
 from challenges.level02_strings.ex05_valid_anagram import is_anagram
 
+# Tests derived from the challenge rules and edge cases.
 
-# TODO: write your tests. Example to get you started:
-#
-# def test_classic_anagram():
-#     assert is_anagram("listen", "silent") is True
-#
-# def test_different_counts_are_not_anagrams():
-#     assert is_anagram("aab", "abb") is False
+@pytest.mark.parametrize(
+    "left, right, expected",
+    [
+        ("listen", "silent", True),
+        ("anagram", "nagaram", True),
+        ("rat", "car", False),
+        ("", "", True),
+        ("abc", "abc", True),
+        ("ab", "abc", False),
+        ("aab", "abb", False),
+        ("Aa", "aa", False),
+        ("a 1", "1 a", True),
+        ("a b", "ab", False),
+        ("Dormitory", "dirtyroom", False),
+    ],
+)
+def test_anagram_compares_exact_case_sensitive_character_counts(left, right, expected):
+    assert is_anagram(left, right) is expected

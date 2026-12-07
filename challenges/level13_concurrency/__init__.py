@@ -1,90 +1,232 @@
 """Level 13 - Concurrency.
 
-Goal: make a program do several things at once, safely. You will start
-and stop threads, protect shared data with locks, avoid deadlocks, pass
-work between threads with queues, use thread and process pools, and
-write async code with asyncio.
+Objective
+    Learn how to run multiple tasks in a Python program.
 
-Concurrency vs parallelism
-    CONCURRENCY means several tasks are in progress at the same time,
-    taking turns. PARALLELISM means they are literally running at the
-    same instant, on different CPU cores. A cook juggling three pans is
-    concurrent. Three cooks each with one pan are parallel.
+    In this level, you will:
+    - Start and stop threads.
+    - Use locks to protect shared data.
+    - Prevent deadlocks.
+    - Use queues to transfer data between threads.
+    - Use thread pools and process pools.
+    - Write asynchronous code with asyncio.
 
-Why bother?
-    Most programs spend a lot of time WAITING: for a web page, a file or
-    a database. While one task waits, another can run. That is the big
-    win for "I/O-bound" work (I/O = input/output, meaning network, disk
-    and the like). In these challenges `time.sleep()` or
-    `asyncio.sleep()` stands in for that waiting.
+Concurrency and parallelism
+    Concurrency lets multiple tasks make progress during the same
+    period. The tasks can take turns.
 
-    "CPU-bound" work, such as heavy maths, never waits. It only gets
-    faster if it runs on several CPU cores at once.
+    Parallelism lets multiple tasks run at the same time.
+    The tasks can run on different CPU cores.
+
+    Concurrency does not always cause parallel execution.
+
+Why concurrency is useful
+    A program can wait for data from a network, a file, or a database.
+    During this wait, the CPU can run another task.
+
+    This type of work is called I/O-bound work.
+    I/O means input and output.
+
+    In these exercises, use time.sleep() or asyncio.sleep() to
+    simulate I/O wait time.
+
+    CPU-bound work uses the CPU for most of its execution time.
+    Mathematical calculations are an example.
+
+    CPU-bound work can run faster when multiple CPU cores execute
+    the work in parallel.
 
 Threads
-    A THREAD is a separate line of execution inside your program. All
-    threads share the same memory, so they can all see the same lists,
-    dicts and objects. That is convenient, and it's also the danger.
+    A thread is a unit of execution in a process.
+
+    Threads in the same process share memory.
+    Each thread can access the same lists, dictionaries, and objects.
+
+    Shared memory lets threads exchange data.
+    Incorrect access to shared data can cause errors.
+
+    Example:
 
         import threading
-        t = threading.Thread(target=some_function, args=(1, 2))
-        t.start()     # begins running some_function(1, 2) in the background
-        t.join()      # waits here until it has finished
 
-The GIL (Global Interpreter Lock)
-    The standard Python interpreter (CPython) lets only ONE thread run
-    Python code at any instant. Threads still help with I/O-bound work,
-    because a thread that is waiting gives up the GIL so another can run.
-    They do NOT speed up CPU-bound work. For that, use separate PROCESSES
-    (challenge 07), each with its own interpreter and its own GIL.
-    Python 3.13 added an optional "free-threaded" build without a GIL,
-    but the normal build still has one.
+        thread = threading.Thread(
+            target=some_function,
+            args=(1, 2),
+        )
+
+        thread.start()
+        thread.join()
+
+    The start() method starts the thread.
+    The thread calls some_function(1, 2).
+
+    The join() method waits for the thread to finish.
+    The program continues after the thread finishes.
+
+The Global Interpreter Lock (GIL)
+    The Global Interpreter Lock (GIL) controls the execution of
+    Python code in standard CPython builds.
+
+    In a GIL-enabled build, only one thread can execute Python
+    bytecode at a time.
+
+    A thread can release the GIL during an I/O operation.
+    Another thread can then execute Python code.
+
+    Threads can improve the performance of I/O-bound work.
+
+    Threads usually do not improve the performance of CPU-bound
+    Python code in GIL-enabled CPython.
+
+    Use separate processes when you need CPU parallelism.
+    Each process has its own Python interpreter.
+
+    Python 3.13 introduced an optional free-threaded build.
+    This build can run Python threads without the GIL.
 
 Race conditions and locks
-    When two threads change the same data at the same time, updates can
-    get lost. That's a RACE CONDITION: the result depends on who wins
-    the race. It may only go wrong once in a thousand runs, which makes
-    it hard to find. A LOCK (`threading.Lock`) lets only one thread at a
-    time into a block of code:
+    A race condition can occur when multiple threads access
+    shared data without correct synchronization.
+
+    The result can depend on the order of thread execution.
+    A race condition can cause incorrect data.
+
+    Race conditions do not always occur during each execution.
+    This makes them difficult to detect.
+
+    Use threading.Lock to control access to shared data.
+
+    A lock lets only one thread hold that lock at a time.
+
+    Example:
 
         with lock:
-            balance += amount     # only one thread at a time in here
+            balance += amount
 
-Deadlock
-    Two threads each hold a lock the other one needs, so both wait
-    forever. The usual cure is to always take locks in the same order.
+    The with statement acquires the lock before the update.
+    It releases the lock when execution leaves the block.
+
+    Other threads must wait to acquire the same lock.
+
+Deadlocks
+    A deadlock can occur when threads wait for each other.
+
+    For example:
+    - Thread A holds lock 1 and waits for lock 2.
+    - Thread B holds lock 2 and waits for lock 1.
+
+    Neither thread can continue.
+
+    To prevent this type of deadlock, acquire multiple locks
+    in the same order in all threads.
 
 Queues
-    `queue.Queue` is a thread-safe line of waiting work. Producer
-    threads put items in, and consumer (worker) threads take them out.
-    No extra locks are needed.
+    Use queue.Queue to transfer items between threads.
 
-Pools
-    `concurrent.futures` gives you a ready-made POOL of worker threads
-    (`ThreadPoolExecutor`) or processes (`ProcessPoolExecutor`). You hand
-    it jobs, and it hands back FUTURES: placeholders for results that
-    will be ready later.
+    A queue stores items until a thread removes them.
 
-asyncio
-    A different style: ONE thread, with many tasks that politely take
-    turns. A task runs until it reaches `await` (usually while waiting
-    for I/O), and then another task gets a go. Functions are written
-    with `async def`, and you start the whole thing with `asyncio.run()`.
+    A producer thread adds items to the queue.
+    A consumer thread removes items from the queue.
 
-Which one should I use?
-    Waiting on I/O, a handful of tasks        -> threads or a thread pool
-    Waiting on I/O, thousands of connections  -> asyncio
-    Heavy computation (CPU-bound)             -> processes
+    The Queue class is thread-safe.
+    You do not need an additional lock for normal queue operations.
 
-Testing concurrent code
-    - Prove things run at the same time with timing. For example, five
-      0.2 s sleeps should finish in well under 1 s. Always leave a
-      generous margin (assert `< 0.6`, never `== 0.2`), because computers
-      are sometimes slow for reasons outside your control.
-    - Never let a test hang forever. Join threads with a timeout
-      (`t.join(timeout=5)`, then `assert not t.is_alive()`). pytest-timeout
-      is installed, so a test can also carry `@pytest.mark.timeout(10)`.
-      Every test also has a 60-second safety limit set in pyproject.toml.
-    - A passing test doesn't prove there's no race. Bugs may appear only
-      rarely. Run the test many times, and reason about your locks.
+Thread pools and process pools
+    The concurrent.futures module provides worker pools.
+
+    Use ThreadPoolExecutor to run tasks in worker threads.
+    Use ProcessPoolExecutor to run tasks in worker processes.
+
+    Submit a function to a pool to start a task.
+
+    The pool returns a Future object.
+    A Future represents the result of a task.
+
+    Use the result() method to get the task result.
+    This method waits if the task is not complete.
+
+Asynchronous programming with asyncio
+    Use asyncio to run multiple asynchronous tasks.
+
+    An asyncio event loop schedules the tasks.
+    The tasks usually run in one thread.
+
+    Define an asynchronous function with async def.
+
+    Use await to suspend a task until an awaited operation
+    can continue.
+
+    While one task waits, the event loop can run another task.
+
+    Example:
+
+        import asyncio
+
+        async def main():
+            await asyncio.sleep(1)
+
+        asyncio.run(main())
+
+    The asyncio.run() function starts the event loop.
+    It runs the main() coroutine until completion.
+
+Select a concurrency method
+    Use threads or a thread pool for a small number of
+    I/O-bound tasks.
+
+    Use asyncio for many concurrent I/O operations.
+    Use it when asynchronous libraries are available.
+
+    Use processes for CPU-bound Python work when parallel
+    execution is necessary.
+
+Test concurrent code
+    Test that tasks can make progress concurrently.
+
+    Use elapsed time to check concurrent execution.
+
+    Example:
+    - Start five tasks.
+    - Make each task wait for 0.2 seconds.
+    - Run the tasks concurrently.
+    - Measure the total execution time.
+
+    Sequential execution takes approximately 1 second.
+
+    Concurrent execution can take less time.
+    Allow sufficient time for system delays.
+
+    Example:
+
+        assert elapsed < 0.6
+
+    Do not require an exact execution time.
+    System load can change the execution time.
+
+    Prevent tests from waiting without a time limit.
+
+    Use a timeout when you join a thread.
+
+    Example:
+
+        thread.join(timeout=5)
+        assert not thread.is_alive()
+
+    The join() method waits for a maximum of 5 seconds.
+    The assertion checks that the thread has stopped.
+
+    Use pytest-timeout to limit test execution time.
+
+    Example:
+
+        @pytest.mark.timeout(10)
+
+    The pyproject.toml file also sets a 60-second safety limit
+    for each test.
+
+    A successful test does not prove that the code has no
+    race conditions.
+
+    Run concurrency tests multiple times.
+    Check that locks protect all necessary shared data.
 """

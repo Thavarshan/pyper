@@ -7,11 +7,12 @@
 A Python learning playground: 103 coding challenges that start with the basics
 and build up to LeetCode-style algorithms and concurrency. You solve them **test-first**.
 
-Each challenge is a stub function (or class) that just raises
-`NotImplementedError`. Above it, a docblock explains the task in plain
-language: what to build, the exact rules, worked examples, edge cases to
-test, hints, and stretch goals. See [How to read a challenge](#how-to-read-a-challenge).
-Each challenge has an empty test file waiting for your tests.
+Each challenge has a matching test module with assertions for its rules,
+examples, and documented edge cases. Most challenge implementations are
+stubs that raise `NotImplementedError`; the tests guide you as you solve
+them. Above each implementation, a docblock explains the task in plain
+language, with worked examples, edge cases, hints, and stretch goals. See
+[How to read a challenge](#how-to-read-a-challenge).
 
 New to the jargon? [GLOSSARY.md](GLOSSARY.md) explains terms like *mutate*,
 *falsy*, *hashable* and *O(n)* in plain words.
@@ -54,14 +55,14 @@ click. If tests don't show up, run **Python: Select Interpreter** and choose
 ## Workflow for each challenge
 
 1. **Read** the level overview in its `__init__.py`, then the challenge, e.g.
-   `challenges/level01_basics/ex01_greet.py`.
-2. **Write tests** in the matching file,
-   `tests/challenges/level01_basics/test_ex01_greet.py`. Use the "EXAMPLES" and
-   "EDGE CASES TO TEST" sections for ideas. Each test file already imports the
-   code under test and includes commented-out examples to get you started.
-3. **Run the tests and watch them fail** (red). Before you implement anything,
-   tests fail with `NotImplementedError`, which is expected:
-   `uv run pytest tests/challenges/level01_basics/test_ex01_greet.py -v`
+   `challenges/level01_basics/ex05_leap_year.py`.
+2. **Review the tests** in the matching file,
+   `tests/challenges/level01_basics/test_ex05_leap_year.py`. They turn the challenge
+   rules, examples, and edge cases into executable checks. Add tests for any
+   additional behavior you discover.
+3. **Run the tests** before implementing. An unimplemented challenge is expected
+   to fail with `NotImplementedError`:
+   `uv run pytest tests/challenges/level01_basics/test_ex05_leap_year.py -v`
 4. **Implement** the function until your tests pass (green).
 5. **Refactor**, then try the stretch goals.
 
@@ -97,9 +98,8 @@ uv run pytest --lf                                # re-run only the tests that f
 uv run pytest --cov=challenges --cov-report=term-missing   # coverage, with uncovered lines
 ```
 
-> Tests are already written for the first three challenges, whose current
-> implementations pass, including the FizzBuzz stretch goals.
-> The remaining challenge test files contain commented-out examples.
+> Test modules cover all 103 challenges. Unimplemented challenge functions
+> intentionally fail until you complete them.
 
 ### pytest tips for these challenges
 

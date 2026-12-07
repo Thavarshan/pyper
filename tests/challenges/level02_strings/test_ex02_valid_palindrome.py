@@ -1,8 +1,6 @@
 """Tests for challenges/level02_strings/ex02_valid_palindrome.py
 
-Write your tests here first, run them and watch them fail, then implement
-the solution until they pass. The "EDGE CASES TO TEST" section of the
-challenge file lists good cases to cover.
+Tests for the challenge behavior and documented edge cases.
 
 Run just this file:
     pytest tests/challenges/level02_strings/test_ex02_valid_palindrome.py -v
@@ -12,11 +10,25 @@ import pytest
 
 from challenges.level02_strings.ex02_valid_palindrome import is_palindrome
 
+# Tests derived from the challenge rules and edge cases.
 
-# TODO: write your tests. Example to get you started:
-#
-# def test_panama_sentence():
-#     assert is_palindrome("A man, a plan, a canal: Panama") is True
-#
-# def test_digit_and_letter_differ():
-#     assert is_palindrome("0P") is False
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("", True),
+        (".,! ", True),
+        (" ", True),
+        ("x", True),
+        ("Aa", True),
+        ("0P", False),
+        ("12321", True),
+        ("abba", True),
+        ("abcba", True),
+        ("A man, a plan, a canal: Panama!", True),
+        ("race a car", False),
+        ("abcxba", False),
+        ("hello", False),
+    ],
+)
+def test_palindrome_ignores_non_alphanumeric_characters_and_case(text, expected):
+    assert is_palindrome(text) is expected

@@ -1,24 +1,54 @@
 """Tests for challenges/level09_searching_sorting/ex06_quick_sort.py
 
-Write your tests here first, run them and watch them fail, then implement
-the solution until they pass. The "EDGE CASES TO TEST" section of the
-challenge file lists good cases to cover.
+Tests for the challenge behavior and documented edge cases.
 
 Run just this file:
     pytest tests/challenges/level09_searching_sorting/test_ex06_quick_sort.py -v
 """
 
+import random
+
 import pytest
 
 from challenges.level09_searching_sorting.ex06_quick_sort import quick_sort
 
+# Tests derived from the challenge rules and edge cases.
 
-# TODO: write your tests. Example to get you started:
-#
-# def test_with_duplicates():
-#     data = [3, 6, 1, 8, 3, 2]
-#     assert quick_sort(data) == sorted(data)
-#
-# def test_already_sorted_large_input():
-#     data = list(range(10_000))
-#     assert quick_sort(data) == data
+
+@pytest.mark.parametrize(
+    "items, expected",
+    [
+        ([], []),
+        ([4], [4]),
+        ([2, 1], [1, 2]),
+        ([1, 2], [1, 2]),
+        ([3, -1, 3, 0, -2], [-2, -1, 0, 3, 3]),
+        ([2.5, -1, 0], [-1, 0, 2.5]),
+        (["pear", "apple", "orange"], ["apple", "orange", "pear"]),
+    ],
+)
+def test_quick_sort_orders_values_without_mutating_input(items, expected):
+    original = items.copy()
+    result = quick_sort(items)
+    assert result == expected
+    assert result is not items
+    assert items == original
+
+
+@pytest.mark.parametrize(
+    "items",
+    [list(range(10_000)), list(range(10_000, 0, -1)), [5] * 10_000],
+)
+def test_quick_sort_handles_adversarial_large_inputs(items):
+    original = items.copy()
+    result = quick_sort(items)
+    assert result == sorted(items)
+    assert result is not items
+    assert items == original
+
+
+def test_quick_sort_matches_builtin_sort_for_deterministic_random_lists():
+    rng = random.Random(3)
+    for size in range(40):
+        items = [rng.randint(-50, 50) for _ in range(size)]
+        assert quick_sort(items) == sorted(items)

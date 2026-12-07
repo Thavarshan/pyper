@@ -1,8 +1,6 @@
 """Tests for challenges/level04_dicts_sets/ex04_contains_duplicate.py
 
-Write your tests here first, run them and watch them fail, then implement
-the solution until they pass. The "EDGE CASES TO TEST" section of the
-challenge file lists good cases to cover.
+Tests for the challenge behavior and documented edge cases.
 
 Run just this file:
     pytest tests/challenges/level04_dicts_sets/test_ex04_contains_duplicate.py -v
@@ -12,11 +10,25 @@ import pytest
 
 from challenges.level04_dicts_sets.ex04_contains_duplicate import contains_duplicate
 
+# Tests derived from the challenge rules and edge cases.
 
-# TODO: write your tests. Example to get you started:
-#
-# def test_has_duplicate():
-#     assert contains_duplicate([1, 2, 3, 1]) is True
-#
-# def test_empty_list_has_no_duplicate():
-#     assert contains_duplicate([]) is False
+@pytest.mark.parametrize(
+    "nums, expected",
+    [
+        ([], False),
+        ([7], False),
+        ([5, 5], True),
+        ([-1, 0, 1, -1], True),
+        ([1, 2, 3, 4, 5, 6, 7, 8, 9, 1], True),
+        ([1, 2, 3], False),
+        ([1, 2, 3, 1], True),
+        ([1, 2, 3, 4], False),
+        ([1, 1, 1, 3, 3, 4, 3, 2, 4, 2], True),
+    ],
+)
+def test_detects_duplicate_values(nums, expected):
+    original = nums.copy()
+    result = contains_duplicate(nums)
+    assert result is expected
+    assert isinstance(result, bool)
+    assert nums == original
